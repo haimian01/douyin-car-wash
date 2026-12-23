@@ -1,0 +1,790 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0d1015;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+  color: #ffffff;
+  touch-action: none;
+}
+
+#app {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ==================== Studio Loading Screen ==================== */
+.loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: radial-gradient(circle at 50% 35%, #1c222d 0%, #0a0c10 75%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.45s ease;
+}
+
+.loading-screen.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loading-box {
+  width: min(82vw, 320px);
+  text-align: center;
+}
+
+.loading-logo {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  color: rgba(140, 200, 255, 0.78);
+  margin-bottom: 6px;
+}
+
+.loading-title {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  margin-bottom: 20px;
+}
+
+.loading-bar-track {
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.loading-bar-fill {
+  width: 12%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #60c8ff, #ffffff);
+  box-shadow: 0 0 12px rgba(120, 210, 255, 0.8);
+  transition: width 0.2s ease-out;
+}
+
+.loading-status {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+/* ==================== Touch Cursor (Glowing White Double Ring) ==================== */
+.touch-cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 60px;
+  height: 60px;
+  margin-left: -30px;
+  margin-top: -30px;
+  pointer-events: none;
+  z-index: 30;
+  will-change: transform;
+}
+
+.touch-ring-outer {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.88);
+  box-shadow:
+    0 0 16px rgba(255, 255, 255, 0.65),
+    inset 0 0 10px rgba(255, 255, 255, 0.25);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.16) 0%, transparent 70%);
+  animation: cursorPulse 1.0s ease-in-out infinite alternate;
+}
+
+.touch-ring-inner {
+  position: absolute;
+  inset: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 100%);
+  filter: blur(1px);
+}
+
+@keyframes cursorPulse {
+  from { transform: scale(0.92); opacity: 0.85; }
+  to { transform: scale(1.06); opacity: 1; }
+}
+
+/* ==================== Top Minimalist 7-Step HUD ==================== */
+.hud-top {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top, 14px));
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  pointer-events: none;
+  padding: 0 14px;
+}
+
+.stage-cluster {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 18px 10px;
+  border-radius: 24px;
+  background: linear-gradient(180deg, rgba(10, 13, 18, 0.74) 0%, rgba(10, 13, 18, 0.52) 100%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
+}
+
+.stage-header-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.progress-ring-wrap {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.progress-ring {
+  width: 38px;
+  height: 38px;
+  transform: rotate(-90deg);
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.45));
+}
+
+.progress-ring-bg {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.24);
+  stroke-width: 3.4;
+}
+
+.progress-ring-fg {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 3.8;
+  stroke-linecap: round;
+  stroke-dasharray: 106.814;
+  stroke-dashoffset: 106.814;
+  transition: stroke-dashoffset 0.14s ease-out;
+}
+
+.progress-pct-mini {
+  position: absolute;
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.95);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+}
+
+.stage-title-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.stage-title {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+}
+
+.stage-sub {
+  font-size: 11px;
+  color: rgba(210, 228, 250, 0.78);
+  letter-spacing: 0.04em;
+}
+
+.stage-dots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.stage-dots .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.28);
+  cursor: pointer;
+  transition: width 0.25s ease, transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.stage-dots .dot:hover {
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.stage-dots .dot.done {
+  background: rgba(126, 224, 255, 0.92);
+  box-shadow: 0 0 6px rgba(126, 224, 255, 0.65);
+}
+
+.stage-dots .dot.active {
+  width: 22px;
+  background: #ffffff;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.92);
+}
+
+.hud-actions {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top, 14px));
+  right: 14px;
+  display: flex;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(14, 18, 24, 0.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.2s ease;
+}
+
+.icon-btn svg {
+  width: 19px;
+  height: 19px;
+}
+
+.icon-btn:active {
+  transform: scale(0.92);
+}
+
+.icon-btn:hover {
+  background: rgba(34, 42, 54, 0.78);
+}
+
+.icon-btn.bgm-active {
+  border-color: rgba(126, 224, 255, 0.55);
+  color: #8ee5ff;
+  box-shadow: 0 0 12px rgba(96, 200, 255, 0.25);
+}
+
+.icon-btn-pill {
+  width: auto;
+  padding: 0 13px;
+  gap: 6px;
+  border-radius: 999px;
+}
+
+.icon-btn-label {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+/* ==================== Gesture Tip ==================== */
+.gesture-tip {
+  position: fixed;
+  bottom: calc(max(18px, env(safe-area-inset-bottom, 18px)) + 58px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 15;
+  padding: 6px 15px;
+  border-radius: 999px;
+  background: rgba(10, 14, 20, 0.62);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.88);
+  pointer-events: none;
+  white-space: nowrap;
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.gesture-tip.fade-out {
+  opacity: 0;
+  transform: translateX(-50%) translateY(8px);
+}
+
+/* ==================== Stage Transition Toast ==================== */
+.stage-toast {
+  position: fixed;
+  top: 44%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 28;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 15px 30px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(14, 20, 32, 0.88), rgba(8, 12, 18, 0.80));
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.50), 0 0 28px rgba(120, 195, 255, 0.30);
+  pointer-events: none;
+  animation: toastPop 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.stage-toast-badge {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #7ee3ff;
+}
+
+.stage-toast-text {
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+@keyframes toastPop {
+  from { opacity: 0; transform: translate(-50%, -44%) scale(0.88); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+/* ==================== Bottom Controls ==================== */
+.hud-bottom {
+  position: fixed;
+  bottom: max(16px, env(safe-area-inset-bottom, 16px));
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  pointer-events: none;
+  flex-wrap: wrap;
+}
+
+.camera-pills {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(12, 15, 20, 0.62);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  pointer-events: auto;
+}
+
+.cam-pill {
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.74);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.cam-pill.active {
+  background: rgba(255, 255, 255, 0.94);
+  color: #101520;
+}
+
+.cam-pill:hover:not(.active) {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.find-spot-btn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 15px;
+  border-radius: 999px;
+  border: 1px solid rgba(130, 220, 255, 0.44);
+  background: rgba(12, 24, 38, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #dff6ff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: transform 0.15s ease;
+}
+
+.find-spot-btn:active {
+  transform: scale(0.94);
+}
+
+.find-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #5ee3ff;
+  box-shadow: 0 0 10px #5ee3ff;
+  animation: pulseDot 1.4s infinite;
+}
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 0.55; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+
+/* ==================== Completion Showroom Panel ==================== */
+.complete-panel {
+  position: fixed;
+  bottom: max(18px, env(safe-area-inset-bottom, 18px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 26;
+  width: min(92vw, 390px);
+  pointer-events: auto;
+  animation: slideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translate(-50%, 30px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+.complete-card {
+  padding: 15px 18px;
+  border-radius: 20px;
+  background: linear-gradient(160deg, rgba(14, 19, 30, 0.84), rgba(8, 12, 20, 0.78));
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.56);
+  text-align: center;
+}
+
+.complete-stars {
+  font-size: 16px;
+  letter-spacing: 5px;
+  color: #ffd66b;
+  text-shadow: 0 0 14px rgba(255, 214, 107, 0.55);
+  margin-bottom: 2px;
+}
+
+.complete-title {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.complete-subtitle {
+  margin: 4px 0 10px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.complete-stats {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  margin-bottom: 12px;
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stat-label {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.56);
+}
+
+.stat-value {
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.stat-divider {
+  width: 1px;
+  height: 24px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.complete-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-primary, .btn-secondary {
+  flex: 1;
+  border: none;
+  border-radius: 12px;
+  padding: 10px 8px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #ffffff 0%, #dbeafe 100%);
+  color: #0e1629;
+  box-shadow: 0 6px 20px rgba(219, 234, 254, 0.28);
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.btn-primary:active, .btn-secondary:active {
+  transform: scale(0.95);
+}
+
+/* ==================== Livery Modal ==================== */
+.garage-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(6, 9, 14, 0.70);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.garage-sheet {
+  width: min(92vw, 410px);
+  border-radius: 22px;
+  padding: 18px 20px;
+  background: linear-gradient(160deg, rgba(22, 27, 38, 0.96), rgba(12, 16, 24, 0.96));
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+}
+
+.garage-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.garage-header h3 {
+  margin: 0;
+  font-size: 17px;
+  letter-spacing: 0.06em;
+}
+
+.close-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.garage-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.garage-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+.garage-card.active {
+  background: rgba(94, 165, 255, 0.18);
+  border-color: rgba(140, 200, 255, 0.65);
+}
+
+.car-swatch {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  flex-shrink: 0;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+}
+
+.car-meta {
+  flex: 1;
+}
+
+.car-name {
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.car-desc {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.car-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.paint-row-label {
+  margin-top: 14px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.65);
+  letter-spacing: 0.06em;
+}
+
+.paint-swatch-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.paint-chip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.07);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.paint-chip.active {
+  border-color: #7ee3ff;
+  background: rgba(126, 227, 255, 0.18);
+}
+
+.paint-chip-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+}
+
+@media (max-width: 580px) {
+  .hud-top {
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 0 8px;
+  }
+  .stage-cluster {
+    padding: 7px 11px 9px;
+    border-radius: 18px;
+    align-items: flex-start;
+    max-width: calc(100vw - 164px);
+  }
+  .stage-title {
+    font-size: 16px;
+  }
+  .stage-sub {
+    font-size: 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: calc(100vw - 224px);
+  }
+  .stage-dots {
+    gap: 5px;
+  }
+  .stage-dots .dot {
+    width: 6px;
+    height: 6px;
+  }
+  .stage-dots .dot.active {
+    width: 15px;
+  }
+  .hud-actions {
+    position: static;
+    flex-shrink: 0;
+    gap: 5px;
+  }
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+  }
+  .icon-btn svg {
+    width: 16px;
+    height: 16px;
+  }
+  .icon-btn-pill {
+    width: auto;
+    padding: 0 9px;
+  }
+  .icon-btn-label {
+    font-size: 12px;
+  }
+  .cam-pill {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+  .find-spot-btn {
+    padding: 7px 12px;
+    font-size: 12px;
+  }
+}
